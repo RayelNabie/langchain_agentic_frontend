@@ -1,0 +1,167 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "AI Scrum Assistant API",
+        "version": "1.0.0",
+        "description": "LangChain-agent die vergadertranscripten analyseert via RAG en taken aanmaakt op Planka."
+    },
+    "servers": [
+        {
+            "url": "http://localhost:3000",
+            "description": "Local dev"
+        }
+    ],
+    "paths": {
+        "/chat": {
+            "post": {
+                "summary": "Stuur een prompt naar de Scrum-agent",
+                "description": "Verwerkt een prompt via de LangChain-agent. De agent kan maximaal drie tools inzetten: `search_transcripts` (RAG op vergadertranscripten), `create_planka_task` (taak aanmaken op Kanban-bord) en `analyze_team_workload` (werklastanalyse). Chatgeschiedenis wordt per `sessionId` persistent opgeslagen in PostgreSQL. Zet `stream: true` om de response via Server-Sent Events te ontvangen. `boardId` en `listId` zijn afkomstig van de frontend (het actieve Planka-bord); zonder deze velden geven de Planka-tools een melding terug om eerst een bord te selecteren.\n",
+                "tags": [
+                    "Agent"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "prompt"
+                                ],
+                                "properties": {
+                                    "prompt": {
+                                        "type": "string",
+                                        "example": "Welke taken zijn er besproken in de laatste sprint review?"
+                                    },
+                                    "stream": {
+                                        "type": "boolean",
+                                        "default": false,
+                                        "description": "true = Server-Sent Events, false = JSON"
+                                    },
+                                    "sessionId": {
+                                        "type": "string",
+                                        "description": "Unieke sessie-ID voor persistente chatgeschiedenis",
+                                        "example": "user-42"
+                                    },
+                                    "boardId": {
+                                        "type": "string",
+                                        "description": "Planka board-ID van het actieve bord in de frontend. Vereist voor `analyze_team_workload`; zonder dit veld geeft de tool een melding terug.\n",
+                                        "example": "1806043573049623559"
+                                    },
+                                    "listId": {
+                                        "type": "string",
+                                        "description": "Planka lijst-ID (kolom) waarin nieuwe kaarten worden aangemaakt. Vereist voor `create_planka_task`; zonder dit veld geeft de tool een melding terug.\n",
+                                        "example": "1806043902336041995"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Geslaagd \u2014 JSON of event stream",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "answer": {
+                                            "type": "string",
+                                            "example": "In de sprint review zijn de volgende taken besproken..."
+                                        },
+                                        "toolCalls": {
+                                            "type": "array",
+                                            "description": "Tools die de agent heeft aangeroepen",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "tool": {
+                                                        "type": "string",
+                                                        "example": "search_transcripts"
+                                                    },
+                                                    "input": {
+                                                        "type": "object",
+                                                        "example": {
+                                                            "query": "sprint review taken"
+                                                        }
+                                                    },
+                                                    "output": {
+                                                        "type": "string",
+                                                        "example": "{\"results\":[...]}"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "sources": {
+                                            "type": "array",
+                                            "description": "RAG-bronnen gebruikt door search_transcripts",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "content": {
+                                                        "type": "string",
+                                                        "example": "Sprint review week 3: taak X is afgerond..."
+                                                    },
+                                                    "source": {
+                                                        "type": "string",
+                                                        "example": "sprint-review-week-3.txt"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "text/event-stream": {
+                                "description": "Stream van events. Elk event is een JSON-object op een `data:` regel. Mogelijke types: `token`, `tool_start`, `tool_end`, `done`.\n",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "data: {\"type\":\"token\",\"content\":\"In de sprint\"}\n\ndata: {\"type\":\"tool_start\",\"tool\":\"search_transcripts\",\"input\":{\"query\":\"sprint taken\"}}\n\ndata: {\"type\":\"tool_end\",\"tool\":\"search_transcripts\",\"output\":\"{\\\"results\\\":[...]}\"}\n\ndata: {\"type\":\"done\",\"toolCalls\":[...],\"sources\":[...]}\n\nevent: end\ndata: [DONE]\n"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Prompt ontbreekt",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "prompt cannot be empty"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Interne fout (LLM onbereikbaar of Planka-fout)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "AI Error"
+                                        },
+                                        "details": {
+                                            "type": "string",
+                                            "example": "Service connection timeout"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {},
+    "tags": []
+}
