@@ -38,6 +38,16 @@
     letter-spacing: 0.03em;
   }
 
+  &__status {
+    font-size: a.$font-size-xxs;
+    font-family: a.$font-family-mono;
+    margin-left: 0.5rem;
+
+    &--success { color: a.$color-success; }
+    &--invalid,
+    &--error   { color: a.$color-error; }
+  }
+
   &__code {
     font-size: 0.7rem;
     font-family: a.$font-family-mono;

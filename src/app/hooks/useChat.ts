@@ -34,7 +34,6 @@ export function useChat({ boardId, listId, settings }: UseChatConfig = {}) {
     try {
       const res = await postChat({
         prompt,
-        stream: true,
         sessionId: getSessionId(),
         boardId: boardId || undefined,
         listId: listId || undefined,

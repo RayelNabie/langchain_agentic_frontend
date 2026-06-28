@@ -1,4 +1,4 @@
-export type ToolCallLog = { tool: string; input: unknown; output: string };
+export type ToolCallLog = { tool: string; input: unknown; output: string; status: 'success' | 'invalid' | 'error' };
 export type Source = { content: string; source: string };
 
 export type StorySettings = {
@@ -10,7 +10,6 @@ export type StorySettings = {
 
 export type ChatRequest = {
   prompt: string;
-  stream?: boolean;
   sessionId?: string;
   boardId?: string;
   listId?: string;
@@ -19,8 +18,8 @@ export type ChatRequest = {
 
 export type SSEEvent =
   | { type: 'token'; content: string }
-  | { type: 'tool_start'; tool: string; input: unknown }
-  | { type: 'tool_end'; tool: string; output: string }
+  | { type: 'tool_start'; tool: string }
+  | { type: 'tool_end'; tool: string }
   | { type: 'done'; toolCalls: ToolCallLog[]; sources: Source[] };
 
 function postJSON(path: string, body: unknown): Promise<Response> {
