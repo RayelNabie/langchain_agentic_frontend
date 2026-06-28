@@ -1,0 +1,71 @@
+@use '../abstracts' as a;
+
+.chat-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+
+  &__field {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1px solid a.$glass-border;
+    border-radius: 1rem;
+    font-size: a.$font-size-sm;
+    font-family: a.$font-family-base;
+    background: a.$glass-elevated;
+    color: a.$text-primary;
+    line-height: 1.5;
+    transition: border-color 200ms a.$ease-out, background 200ms a.$ease-out,
+                box-shadow 200ms a.$ease-out;
+
+    &::placeholder { color: a.$text-dim; }
+
+    &:focus {
+      outline: none;
+      border-color: a.$accent-border;
+      background: rgba(34, 211, 238, 0.05);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.08), a.$glass-inset;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  &__button {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background: a.$accent;
+    color: a.$bg-base;
+    border: none;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // Emil: specifieke properties, niet 'all'
+    transition: background 150ms a.$ease-out, transform 100ms a.$ease-out,
+                opacity 150ms a.$ease-out, box-shadow 150ms a.$ease-out;
+    box-shadow: 0 2px 8px rgba(34, 211, 238, 0.30);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: a.$accent-hover;
+        box-shadow: 0 4px 16px rgba(34, 211, 238, 0.40);
+      }
+    }
+
+    // Emil: scale 0.97 — niet verder
+    &:active:not(:disabled) { transform: scale(0.97); }
+
+    &:disabled {
+      opacity: 0.22;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  }
+}

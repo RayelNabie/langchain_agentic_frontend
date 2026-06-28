@@ -1,0 +1,89 @@
+@use '../abstracts' as a;
+
+.config-panel {
+  flex-shrink: 0;
+  border-bottom: 1px solid a.$glass-border;
+
+  &__summary {
+    padding: 0.625rem 1.125rem;
+    font-size: a.$font-size-xs;
+    color: a.$text-muted;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 150ms a.$ease-out;
+
+    &:hover   { color: a.$text-soft; }
+    &::marker { display: none; }
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: background 400ms a.$ease-out, box-shadow 400ms a.$ease-out;
+
+    &--on  {
+      background: a.$color-success;
+      box-shadow: 0 0 8px a.$color-success-dim;
+    }
+    &--off {
+      background: a.$color-error;
+      box-shadow: 0 0 8px a.$color-error-dim;
+    }
+  }
+
+  &__conn {
+    margin-left: auto;
+    font-size: a.$font-size-xxs;
+
+    &--on  { color: a.$color-success; }
+    &--off { color: a.$color-error; }
+  }
+
+  &__fields {
+    padding: 0 1.125rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: a.$font-size-xs;
+    color: a.$text-muted;
+  }
+
+  &__input {
+    background: a.$glass-elevated;
+    border: 1px solid a.$glass-border;
+    border-radius: 0.5rem;
+    color: a.$text-primary;
+    font-size: a.$font-size-xs;
+    font-family: a.$font-family-mono;
+    padding: 0.4rem 0.625rem;
+    transition: border-color 150ms a.$ease-out, background 150ms a.$ease-out;
+
+    &:focus {
+      outline: none;
+      border-color: a.$accent-border;
+      background: rgba(34, 211, 238, 0.05);
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    background: a.$glass-border;
+  }
+
+  &__upload-status {
+    font-size: a.$font-size-xxs;
+    color: a.$text-dim;
+  }
+}

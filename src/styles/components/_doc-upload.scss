@@ -1,0 +1,115 @@
+@use '../abstracts' as a;
+
+.doc-upload {
+  padding: 0.75rem 1.125rem;
+  border-bottom: 1px solid a.$glass-border;
+  flex-shrink: 0;
+
+  // Twee kolommen naast elkaar
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: a.$font-size-xxs;
+    color: a.$text-dim;
+  }
+
+  // Kolom-dropdown
+  &__select {
+    background: a.$glass-elevated;
+    border: 1px solid a.$glass-border;
+    border-radius: 0.5rem;
+    color: a.$text-soft;
+    font-size: a.$font-size-xs;
+    font-family: a.$font-family-base;
+    padding: 0.35rem 0.5rem;
+    width: 100%;
+    transition: border-color 150ms a.$ease-out;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: a.$accent-border;
+    }
+
+    option {
+      background: #1a1a2e;
+      color: a.$text-primary;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  // Verborgen native input
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.5rem;
+    font-size: a.$font-size-xs;
+    font-family: a.$font-family-base;
+    background: a.$glass-elevated;
+    color: a.$text-soft;
+    border: 1px solid a.$glass-border-hi;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: background 160ms a.$ease-out, transform 100ms a.$ease-out;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { background: rgba(255, 255, 255, 0.15); }
+    }
+
+    &:active { transform: scale(0.97); }
+
+    &--disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  }
+
+  &__filename {
+    font-size: a.$font-size-xxs;
+    color: a.$text-muted;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__status {
+    font-size: a.$font-size-xs;
+    font-weight: 600;
+    flex-shrink: 0;
+
+    &--ok    { color: a.$color-success; }
+    &--error { color: a.$color-error; }
+  }
+}
